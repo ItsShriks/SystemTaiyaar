@@ -1,6 +1,8 @@
 #!/bin/bash
 # System Taiyaar (macOS). Usage: ./setup.sh [all | <step> ...]
 
+# Checked before lib.sh puts Homebrew on this script's PATH
+SHELL_HAD_BREW="$(command -v brew || true)"
 source "$(dirname "$0")/Bootup/lib.sh"
 
 [ "$(uname -s)" = "Darwin" ] || die "This is the macOS branch. Use the Ubuntu branch on Linux."
@@ -83,6 +85,9 @@ for step in $steps; do
 done
 
 echo -e "\n$SEPARATOR"
+if [ -z "$SHELL_HAD_BREW" ] && command -v brew >/dev/null; then
+    warn "This terminal started before Homebrew was on its PATH. Open a new Terminal window to use brew."
+fi
 if [ -n "$failed" ]; then
     warn "Finished with failures:$failed"
     exit 1

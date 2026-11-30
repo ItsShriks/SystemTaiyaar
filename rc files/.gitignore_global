@@ -1,4 +1,4 @@
-# Ignored in every repo. Linked to ~/.gitignore_global by ./setup.sh rc.
+# Ignored in every repo. Copied to ~/.gitignore_global by ./setup.sh rc.
 
 # macOS
 .DS_Store

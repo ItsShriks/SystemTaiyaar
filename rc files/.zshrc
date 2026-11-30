@@ -1,7 +1,14 @@
 ########################################
 # 🍺 Homebrew Shell Environment Setup  #
 ########################################
-# eval "$(/opt/homebrew/bin/brew shellenv)"
+# ~/.zprofile does this for login shells; this covers every other zsh
+# (a nested zsh, some editor terminals). Skipped when it already ran.
+if [[ -z "$HOMEBREW_PREFIX" ]]; then
+    for __brew in /opt/homebrew/bin/brew /usr/local/bin/brew; do
+        [[ -x "$__brew" ]] && { eval "$("$__brew" shellenv zsh)"; break; }
+    done
+    unset __brew
+fi
 
 ########################################
 # 🟢 Git Branch Parser Function        #

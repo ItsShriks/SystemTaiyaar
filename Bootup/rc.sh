@@ -6,32 +6,44 @@ section "RC files"
 BACKUP_DIR="$HOME/.system-taiyaar-backup/$(date +%Y%m%d-%H%M%S)"
 LOCAL_GITCONFIG="$HOME/.gitconfig.local"
 
-# The shared .gitconfig has no name or email, so keep yours in ~/.gitconfig.local
-# before an old ~/.gitconfig gets backed up.
-if [ -f "$HOME/.gitconfig" ] && [ ! "$HOME/.gitconfig" -ef "$REPO_DIR/rc files/.gitconfig" ]; then
+# The shared .gitconfig has no name or email; yours live in ~/.gitconfig.local.
+# A name or email found in ~/.gitconfig (an old file, or one set later with
+# 'git config --global') is moved there before ~/.gitconfig gets replaced.
+if [ -f "$HOME/.gitconfig" ] && [ ! -L "$HOME/.gitconfig" ]; then
     for key in user.name user.email; do
         value="$(git config --file "$HOME/.gitconfig" --get "$key")"
-        if [ -n "$value" ] && [ -z "$(git config --file "$LOCAL_GITCONFIG" --get "$key" 2>/dev/null)" ]; then
+        if [ -n "$value" ] && [ "$value" != "$(git config --file "$LOCAL_GITCONFIG" --get "$key" 2>/dev/null)" ]; then
             git config --file "$LOCAL_GITCONFIG" "$key" "$value"
-            ok "Kept git $key in ~/.gitconfig.local"
+            ok "Moved git $key to ~/.gitconfig.local"
         fi
     done
 fi
 
+# Backs up whatever is at $1 (a file or a stale link) before it gets replaced
+backup() {
+    if [ -e "$1" ] || [ -L "$1" ]; then
+        mkdir -p "$BACKUP_DIR"
+        mv "$1" "$BACKUP_DIR/$(basename "$1")"
+        warn "Backed up existing $(basename "$1") to $BACKUP_DIR"
+    fi
+}
+
+# Copied, not linked, so editing them in ~ doesn't change the repo.
+# Re-run ./setup.sh rc to pick up repo changes; a copy you edited is backed up first.
 for name in .zshrc .zsh_aliases .gitconfig .gitignore_global; do
     source_file="$REPO_DIR/rc files/$name"
     target="$HOME/$name"
-    if [ "$target" -ef "$source_file" ]; then
-        ok "$name already linked"
+    if [ -f "$target" ] && [ ! -L "$target" ] && cmp -s "$source_file" "$target"; then
+        ok "$name already up to date"
         continue
     fi
-    if [ -e "$target" ] || [ -L "$target" ]; then
-        mkdir -p "$BACKUP_DIR"
-        mv "$target" "$BACKUP_DIR/$name"
-        warn "Backed up existing $name to $BACKUP_DIR"
+    if [ -L "$target" ] && [ "$target" -ef "$source_file" ]; then
+        rm "$target"   # an old link to this repo, nothing to back up
+    else
+        backup "$target"
     fi
-    ln -s "$source_file" "$target"
-    ok "Linked $name"
+    cp "$source_file" "$target"
+    ok "Copied $name"
 done
 
 if [ -z "$(git config --file "$LOCAL_GITCONFIG" --get user.email 2>/dev/null)" ]; then

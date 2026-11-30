@@ -1,4 +1,4 @@
-# Shared git settings, linked to ~/.gitconfig by ./setup.sh rc.
+# Shared git settings, copied to ~/.gitconfig by ./setup.sh rc.
 # Your name and email live in ~/.gitconfig.local (not in this repo).
 
 [init]

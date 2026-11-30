@@ -36,7 +36,7 @@ git clone --single-branch --branch macOS https://github.com/ItsShriks/SystemTaiy
 | `clean` | `Bootup/clean.sh` | Homebrew and Conda cleanup, then `npx mac-cleaner-cli` |
 | `apps` | `Bootup/install.sh` | Checkbox menu of the [Brewfile](Brewfile) apps, then installs what stays ticked |
 | `docker` | `Bootup/docker.sh` | Docker Desktop and XQuartz, optional image build |
-| `rc` | `Bootup/rc.sh` | Links `rc files/` (zsh, git config, global gitignore) into `$HOME`, backing up what was there to `~/.system-taiyaar-backup`. Your git name and email stay out of the repo in `~/.gitconfig.local` |
+| `rc` | `Bootup/rc.sh` | Copies `rc files/` (zsh, git config, global gitignore) into `$HOME`; re-run it after changing them in the repo. Anything it replaces goes to `~/.system-taiyaar-backup`. Your git name and email stay out of the repo in `~/.gitconfig.local` |
 | `update` | `Bootup/update.sh` | Updates Homebrew and Conda packages |
 | `maintain` | `Bootup/maintain.sh` | `update` (with `brew upgrade --greedy`), moves `~/Downloads` to iCloud Drive without overwriting, then `clean` |
 

@@ -51,7 +51,6 @@ alias afk="pmset displaysleepnow"
 
 # Local Server & Clipboard
 alias serve="python3 -m http.server 8000"
-alias clip="pbcopy <"              # Usage: clip file.txt
 alias paste="pbpaste"              # Outputs clipboard text to stdout
 alias beast="vncviewer shrikar22"
 
@@ -245,6 +244,42 @@ cpath() {
 
   echo "Copied: $full"
 }
+# Copy command output (via pipe/redirect), a file's contents, or text arguments to clipboard
+# Usage: <command> | clip    or    clip < file.txt    or    clip <file>    or    clip <text...>
+clip() {
+  emulate -L zsh
+  local -a copy_cmd
+
+  if (( $+commands[pbcopy] )); then
+    copy_cmd=(pbcopy)
+  elif (( $+commands[wl-copy] )); then
+    copy_cmd=(wl-copy)
+  elif (( $+commands[xclip] )); then
+    copy_cmd=(xclip -selection clipboard)
+  elif (( $+commands[xsel] )); then
+    copy_cmd=(xsel --clipboard --input)
+  elif (( $+commands[clip.exe] )); then
+    copy_cmd=(clip.exe)
+  else
+    print -u2 -- "clip: no clipboard tool found (install xclip or wl-clipboard)"
+    return 1
+  fi
+
+  if [[ ! -t 0 ]]; then
+    "${copy_cmd[@]}" || return 1
+    print -- "Copied stdin to clipboard"
+  elif [[ $# -eq 1 && -f "$1" ]]; then
+    "${copy_cmd[@]}" < "$1" || return 1
+    print -- "Copied file: $1"
+  elif [[ $# -gt 0 ]]; then
+    printf '%s' "$*" | "${copy_cmd[@]}" || return 1
+    print -- "Copied text to clipboard"
+  else
+    print -u2 -- "clip: usage: <command> | clip | clip < file.txt | clip <file> | clip <text>"
+    return 1
+  fi
+}
+
 # ================================
 # 🧼 Environment Cleanup
 # ================================
