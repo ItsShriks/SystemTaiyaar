@@ -46,7 +46,7 @@ Every step can be re-run safely. `clean`, `update` and `maintain` are not part o
 
 ## 📦 Pixi and RoboStack
 
-See the [RoboStack Getting Started Guide](https://robostack.github.io/GettingStarted.html). `./setup.sh ros` asks which environments to install from [pixi.toml](robostack/pixi.toml), then you activate them with the aliases in [.zsh_aliases](rc%20files/.zsh_aliases):
+See the [RoboStack Getting Started Guide](https://robostack.github.io/GettingStarted.html). `./setup.sh ros` asks which environments to install from [pixi.toml](robostack/pixi.toml), then you activate them from any folder with the functions in [.zsh_aliases](rc%20files/.zsh_aliases). Inside a ROS workspace that has its own `pixi.toml` they use that workspace instead, and `exit` leaves the ROS shell:
 
 ```bash
 rosex2 # ROS2 Humble

@@ -2,10 +2,46 @@
 # 🦾 ROS Environment Aliases
 # ================================
 
-# Activate ROS environment
-alias rosex="export ROS_MASTER_URI=http://localhost:11311 && export ROS_IP=\$(ipconfig getifaddr en0) && pixi shell -e noetic --manifest-path ~/robostack"
-# Activate ROS2 environment
-alias rosex2="export ROS_DOMAIN_ID=69 && pixi shell -e humble --manifest-path ~/robostack"
+# Open a ROS shell from any folder (type 'exit' to leave it):
+# inside a ROS workspace (a pixi.toml using ros-<distro>, here or in a parent
+# folder) it uses that workspace; anywhere else it uses ~/robostack.
+# Usage: _ros_shell <distro> [VAR=value ...]   (the variables only live in that shell)
+_ros_shell() {
+  local distro="$1"; shift
+  if [[ -n "$PIXI_ENVIRONMENT_NAME" ]]; then
+    echo "Already in a pixi shell ($PIXI_PROJECT_NAME). Type 'exit' first." >&2
+    return 1
+  fi
+  local dir="$PWD" manifest=""
+  while [[ "$dir" != / ]]; do
+    if [[ -f "$dir/pixi.toml" ]] && grep -q "ros-$distro-" "$dir/pixi.toml"; then
+      manifest="$dir/pixi.toml"
+      break
+    fi
+    dir="${dir:h}"
+  done
+  if [[ -z "$manifest" ]]; then
+    manifest="$HOME/robostack/pixi.toml"
+    if [[ ! -f "$manifest" ]]; then
+      echo "No ROS $distro workspace here and ~/robostack isn't set up. Run: ~/SystemTaiyaar/setup.sh ros" >&2
+      return 1
+    fi
+  fi
+  # Workspaces with an environment named after the distro (like ~/robostack) use it
+  local env_args=()
+  grep -qE "^$distro *=" "$manifest" && env_args=(-e "$distro")
+  echo "ROS $distro from ${${manifest:h}/#$HOME/~}"
+  env "$@" pixi shell --manifest-path "$manifest" "${env_args[@]}"
+}
+
+unalias rosex rosex2 2>/dev/null   # they were aliases before; 'reload' would clash
+# ROS 2 Humble
+function rosex2 { _ros_shell humble ROS_DOMAIN_ID=69; }
+# ROS Noetic
+function rosex {
+  _ros_shell noetic ROS_MASTER_URI=http://localhost:11311 \
+    ROS_IP="$(ipconfig getifaddr en0 2>/dev/null || ipconfig getifaddr en8 2>/dev/null)"
+}
 
 
 # ================================

@@ -39,5 +39,5 @@ for env in $envs; do
         status=1
     fi
 done
-echo "Activate with the rosex2 (humble) or rosex (noetic) aliases."
+echo "Activate from any folder with rosex2 (humble) or rosex (noetic)."
 exit $status
